@@ -29,10 +29,3 @@ Start the Streamlit application:
 streamlit run app.py
 ```
 This will open the spam detector in your web browser. You can type or paste any message to test if the model classifies it as Spam or Not Spam!
-
-## LinkedIn Post & Video Submission
-To complete your InternPe task:
-1. Run the Streamlit app.
-2. Record your screen showing the code and demonstrating the Streamlit app with a few spam and ham messages.
-3. Post the video on LinkedIn.
-4. Tag **InternPe** in your post.
