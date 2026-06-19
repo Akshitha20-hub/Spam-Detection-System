@@ -206,13 +206,6 @@ def load_models():
     return None, None
 model, vectorizer = load_models()
 # ----------------- CLEAN TEXT & PREDICT -----------------
-def clean_text(text):
-    """Clean the text before prediction for better accuracy."""
-    # Remove excessive whitespaces and newlines
-    text = re.sub(r'\s+', ' ', text)
-    # Remove some non-ascii junk if needed, but keeping it broad for Unicode symbols
-    # We strip trailing/leading spaces
-    return text.strip()
 def predict_spam(text, sec_report):
 
     text_lower = text.lower()
@@ -224,21 +217,31 @@ def predict_spam(text, sec_report):
     ]
 
     phishing_keywords = [
-        "verify",
-        "password",
-        "login",
-        "bank",
-        "account suspended",
-        "security alert",
-        "click here"
+        "verify", "password", "login",
+        "bank", "account suspended",
+        "security alert", "click here"
     ]
 
     urls = re.findall(r'https?://\S+|www\.\S+', text)
 
+    trusted_domains = [
+        "google.com",
+        "github.com",
+        "linkedin.com",
+        "python.org",
+        "wikipedia.org"
+    ]
+
     found_spam = any(word in text_lower for word in spam_keywords)
     found_phishing = any(word in text_lower for word in phishing_keywords)
 
-    if urls or found_spam or found_phishing:
+    is_suspicious_url = False
+
+    for url in urls:
+        if not any(domain in url.lower() for domain in trusted_domains):
+            is_suspicious_url = True
+
+    if is_suspicious_url or found_spam or found_phishing:
         return 1, 98.0, 2.0
 
     try:
@@ -253,7 +256,8 @@ def predict_spam(text, sec_report):
 
         return prediction, spam_prob, ham_prob
 
-    except:
+    except Exception as e:
+        print(e)
         return 0, 0.0, 100.0
 # ----------------- HEURISTICS & SECURITY ANALYSIS -----------------
 def analyze_security(text):
